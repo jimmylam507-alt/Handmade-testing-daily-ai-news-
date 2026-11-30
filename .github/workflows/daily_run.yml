@@ -1,0 +1,25 @@
+name: Daily Auto Money Bot
+on:
+  schedule:
+    - cron: '0 0 * * *' # 每天香港時間早上 08:00 自動運行
+  workflow_dispatch: # 允許您在 GitHub 網頁上手動點擊「立即運行測試」
+
+jobs:
+  build_and_publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install google-genai
+      - run: python auto_site.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: 自動更新網站
+        run: |
+          git config user.name "AutoBot"
+          git config user.email "bot@example.com"
+          git add index.html
+          git commit -m "Auto update daily digest" || exit 0
+          git push
